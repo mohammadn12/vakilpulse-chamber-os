@@ -115,6 +115,7 @@ class CaseMatter(Base):
     client_name = Column(String(150), default="", nullable=False)
     client_phone = Column(String(30), default="", nullable=False)
     opposing_party = Column(String(200), default="", nullable=False)
+    judge_name = Column(String(200), default="", nullable=False)
     next_hearing_date = Column(String(20), default="", nullable=False)
     stage = Column(String(80), default="Filing", nullable=False)
     fee_agreed = Column(Integer, default=0, nullable=False)
@@ -136,7 +137,49 @@ class RoznamaEntry(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
+class ClientRecord(Base):
+    __tablename__ = "client_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    full_name = Column(String(180), nullable=False)
+    father_spouse_name = Column(String(180), default="", nullable=False)
+    age = Column(String(20), default="", nullable=False)
+    phone = Column(String(30), default="", nullable=False)
+    email = Column(String(150), default="", nullable=False)
+    address = Column(Text, default="", nullable=False)
+    notes = Column(Text, default="", nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class ChamberTemplate(Base):
+    __tablename__ = "chamber_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    title = Column(String(200), nullable=False)
+    category = Column(String(80), default="Legal Notice", nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
 Base.metadata.create_all(bind=engine)
+
+# Safe lightweight column migration for existing SQLite databases
+if DATABASE_URL.startswith("sqlite"):
+    with engine.connect() as _conn:
+        try:
+            _cols = [
+                row[1]
+                for row in _conn.exec_driver_sql("PRAGMA table_info(case_matters)").fetchall()
+            ]
+            if "judge_name" not in _cols:
+                _conn.exec_driver_sql(
+                    "ALTER TABLE case_matters ADD COLUMN judge_name VARCHAR(200) DEFAULT '' NOT NULL"
+                )
+                _conn.commit()
+        except Exception:
+            pass
 
 
 def get_db():
@@ -263,6 +306,7 @@ class CaseCreateRequest(BaseModel):
     client_name: str = Field(default="", max_length=150)
     client_phone: str = Field(default="", max_length=30)
     opposing_party: str = Field(default="", max_length=200)
+    judge_name: str = Field(default="", max_length=200)
     next_hearing_date: str = Field(default="", max_length=20)
     stage: str = Field(default="Filing", max_length=80)
     fee_agreed: int = Field(default=0, ge=0)
@@ -272,9 +316,26 @@ class CaseCreateRequest(BaseModel):
 
 class CaseUpdateRequest(BaseModel):
     next_hearing_date: Optional[str] = None
+    judge_name: Optional[str] = None
     stage: Optional[str] = None
     fee_received: Optional[int] = Field(default=None, ge=0)
     notes: Optional[str] = None
+
+
+class ClientCreateRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=180)
+    father_spouse_name: str = Field(default="", max_length=180)
+    age: str = Field(default="", max_length=20)
+    phone: str = Field(default="", max_length=30)
+    email: str = Field(default="", max_length=150)
+    address: str = Field(default="")
+    notes: str = Field(default="")
+
+
+class TemplateCreateRequest(BaseModel):
+    title: str = Field(..., min_length=2, max_length=200)
+    category: str = Field(default="Legal Notice", max_length=80)
+    body: str = Field(..., min_length=10)
 
 
 class RoznamaCreateRequest(BaseModel):
@@ -409,6 +470,7 @@ def _serialize_case(c: CaseMatter) -> Dict[str, Any]:
         "client_name": c.client_name,
         "client_phone": c.client_phone,
         "opposing_party": c.opposing_party,
+        "judge_name": getattr(c, "judge_name", "") or "",
         "next_hearing_date": c.next_hearing_date,
         "stage": c.stage,
         "fee_agreed": c.fee_agreed,
@@ -553,6 +615,7 @@ def create_case(
         client_name=payload.client_name.strip(),
         client_phone=payload.client_phone.strip(),
         opposing_party=payload.opposing_party.strip(),
+        judge_name=payload.judge_name.strip(),
         next_hearing_date=payload.next_hearing_date.strip(),
         stage=payload.stage.strip(),
         fee_agreed=payload.fee_agreed,
@@ -583,6 +646,8 @@ def update_case(
         )
     if payload.next_hearing_date is not None:
         case.next_hearing_date = payload.next_hearing_date.strip()
+    if payload.judge_name is not None:
+        case.judge_name = payload.judge_name.strip()
     if payload.stage is not None:
         case.stage = payload.stage.strip()
     if payload.fee_received is not None:
@@ -1090,6 +1155,243 @@ async def run_niche_analyze(
     )
     parsed = parse_structured_analysis(raw)
     return {"model": target_model, "provider": AI_PROVIDER, **parsed}
+
+
+# ---------------------------------------------------------------------------
+# Client Master Register (/api/clients) & Reusable Chamber Templates (/api/templates)
+# ---------------------------------------------------------------------------
+DEFAULT_CHAMBER_TEMPLATES = [
+    {
+        "title": "NI Act Section 138 — Cheque Bounce Demand Notice",
+        "category": "NI Act 138",
+        "body": (
+            "REGISTERED A.D. / SPEED POST / EMAIL / WHATSAPP\n"
+            "Date: {{DATE}}\n\n"
+            "TO,\n{{OPPOSING_PARTY}}\n\n"
+            "SUBJECT: STATUTORY DEMAND NOTICE UNDER SECTION 138 OF THE NEGOTIABLE INSTRUMENTS ACT, 1881\n\n"
+            "Sir / Madam,\n\n"
+            "Under instructions from and on behalf of my client, {{CLIENT_NAME}}, residing at {{CLIENT_ADDRESS}} (Mobile: {{CLIENT_PHONE}}), I hereby serve upon you this statutory notice as under:\n\n"
+            "1. That towards discharge of your legally enforceable debt/liability of Rs. {{AMOUNT}}/-, you issued a cheque in favour of my client.\n"
+            "2. That upon presentation, the said cheque was returned dishonoured by the banker.\n"
+            "3. You are hereby called upon to make payment of the cheque amount of Rs. {{AMOUNT}}/- within 15 (fifteen) days from the receipt of this notice, failing which my client shall be constrained to initiate criminal prosecution under Section 138 of the Negotiable Instruments Act, 1881 before the competent Court at {{COURT_NAME}} entirely at your risk, cost, and consequences.\n\n"
+            "Yours faithfully,\n{{ADVOCATE_NAME}}\nAdvocate for {{CLIENT_NAME}}"
+        ),
+    },
+    {
+        "title": "Standard Bail / Adjournment Application (Reusable)",
+        "category": "Criminal / Court Application",
+        "body": (
+            "{{COURT_NAME}}\n"
+            "BEFORE HON'BLE {{JUDGE_NAME}}\n"
+            "CASE NO.: {{CASE_NUMBER}}\n"
+            "NEXT DATE / HEARING DATE: {{HEARING_DATE}}\n\n"
+            "{{CLIENT_NAME}}   ... Applicant / Petitioner\n"
+            "        VERSUS\n"
+            "{{OPPOSING_PARTY}}   ... Respondent / State\n\n"
+            "MOST RESPECTFULLY SHOWETH:\n\n"
+            "1. That the Applicant {{CLIENT_NAME}}, residing at {{CLIENT_ADDRESS}} (Contact: {{CLIENT_PHONE}}), is a law-abiding citizen and is appearing before this Hon'ble Court.\n"
+            "2. That the Applicant undertakes to abide by all terms and conditions imposed by this Hon'ble Court and shall remain present on every date of hearing.\n\n"
+            "PRAYER:\n"
+            "It is therefore most respectfully prayed that this Hon'ble Court may graciously be pleased to grant the relief sought in the interest of justice.\n\n"
+            "Date: {{DATE}}\n"
+            "Advocate for Applicant: {{ADVOCATE_NAME}}"
+        ),
+    },
+    {
+        "title": "General Legal Recovery / Breach Notice (Reusable)",
+        "category": "Civil / Recovery",
+        "body": (
+            "LEGAL NOTICE\n"
+            "Date: {{DATE}}\n\n"
+            "TO,\n{{OPPOSING_PARTY}}\n\n"
+            "Under instructions from my client {{CLIENT_NAME}}, residing at {{CLIENT_ADDRESS}} (Mobile: {{CLIENT_PHONE}}), I hereby notify you as follows:\n\n"
+            "1. That despite repeated requests and reminders, you have failed to settle the outstanding sum of Rs. {{AMOUNT}}/- due to my client.\n"
+            "2. You are hereby given 15 days from receipt of this notice to clear the aforesaid dues of Rs. {{AMOUNT}}/- along with applicable interest, failing which my client will file appropriate civil and/or criminal proceedings before {{COURT_NAME}} (Case Ref: {{CASE_NUMBER}}) at your sole risk and cost.\n\n"
+            "Yours faithfully,\n{{ADVOCATE_NAME}}"
+        ),
+    },
+]
+
+
+@app.get("/api/clients")
+def list_clients(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    rows = (
+        db.query(ClientRecord)
+        .filter(ClientRecord.user_id == current_user.id)
+        .order_by(ClientRecord.id.desc())
+        .all()
+    )
+    return {
+        "count": len(rows),
+        "clients": [
+            {
+                "id": r.id,
+                "full_name": r.full_name,
+                "father_spouse_name": r.father_spouse_name,
+                "age": r.age,
+                "phone": r.phone,
+                "email": r.email,
+                "address": r.address,
+                "notes": r.notes,
+                "created_at": r.created_at.isoformat() if r.created_at else "",
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.post("/api/clients", status_code=status.HTTP_201_CREATED)
+def create_client(
+    payload: ClientCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    c = ClientRecord(
+        user_id=current_user.id,
+        full_name=payload.full_name.strip(),
+        father_spouse_name=payload.father_spouse_name.strip(),
+        age=payload.age.strip(),
+        phone=payload.phone.strip(),
+        email=payload.email.strip(),
+        address=payload.address.strip(),
+        notes=payload.notes.strip(),
+    )
+    db.add(c)
+    db.commit()
+    db.refresh(c)
+    return {
+        "id": c.id,
+        "full_name": c.full_name,
+        "father_spouse_name": c.father_spouse_name,
+        "age": c.age,
+        "phone": c.phone,
+        "email": c.email,
+        "address": c.address,
+        "notes": c.notes,
+        "created_at": c.created_at.isoformat() if c.created_at else "",
+    }
+
+
+@app.delete("/api/clients/{client_id}")
+def delete_client(
+    client_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    c = (
+        db.query(ClientRecord)
+        .filter(ClientRecord.id == client_id, ClientRecord.user_id == current_user.id)
+        .first()
+    )
+    if not c:
+        raise HTTPException(status_code=404, detail="Client not found.")
+    db.delete(c)
+    db.commit()
+    return {"deleted": True, "id": client_id}
+
+
+@app.get("/api/templates")
+def list_templates(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    rows = (
+        db.query(ChamberTemplate)
+        .filter(ChamberTemplate.user_id == current_user.id)
+        .order_by(ChamberTemplate.id.desc())
+        .all()
+    )
+    if not rows:
+        for tpl in DEFAULT_CHAMBER_TEMPLATES:
+            db.add(
+                ChamberTemplate(
+                    user_id=current_user.id,
+                    title=tpl["title"],
+                    category=tpl["category"],
+                    body=tpl["body"],
+                )
+            )
+        db.commit()
+        rows = (
+            db.query(ChamberTemplate)
+            .filter(ChamberTemplate.user_id == current_user.id)
+            .order_by(ChamberTemplate.id.desc())
+            .all()
+        )
+    return {
+        "count": len(rows),
+        "templates": [
+            {
+                "id": t.id,
+                "title": t.title,
+                "category": t.category,
+                "body": t.body,
+            }
+            for t in rows
+        ],
+    }
+
+
+@app.post("/api/templates", status_code=status.HTTP_201_CREATED)
+def create_template(
+    payload: TemplateCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    t = ChamberTemplate(
+        user_id=current_user.id,
+        title=payload.title.strip(),
+        category=payload.category.strip(),
+        body=payload.body.strip(),
+    )
+    db.add(t)
+    db.commit()
+    db.refresh(t)
+    return {"id": t.id, "title": t.title, "category": t.category, "body": t.body}
+
+
+@app.delete("/api/templates/{template_id}")
+def delete_template(
+    template_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    t = (
+        db.query(ChamberTemplate)
+        .filter(
+            ChamberTemplate.id == template_id,
+            ChamberTemplate.user_id == current_user.id,
+        )
+        .first()
+    )
+    if not t:
+        raise HTTPException(status_code=404, detail="Template not found.")
+    db.delete(t)
+    db.commit()
+    return {"deleted": True, "id": template_id}
+
+
+@app.post("/api/convert/pdf-to-text")
+async def convert_pdf_to_text(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    raw_bytes = await file.read()
+    try:
+        reader = PdfReader(io.BytesIO(raw_bytes))
+        pages = [page.extract_text() or "" for page in reader.pages[:50]]
+        text = "\n\n--- Page Break ---\n\n".join(pages).strip()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Could not read PDF: {exc}")
+
+    return {
+        "filename": file.filename,
+        "page_count": len(reader.pages),
+        "text": text,
+    }
 
 
 @app.get("/api/records")

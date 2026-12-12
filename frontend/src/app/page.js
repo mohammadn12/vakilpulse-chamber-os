@@ -102,9 +102,12 @@ export default function LandingPage() {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <span className="chamber-gold-btn inline-flex h-9 w-9 items-center justify-center rounded-xl text-base font-black">
-              ⚖
-            </span>
+            <img
+              src="/vakilpulse-logo.jpg"
+              alt="VakilPulse Chamber OS Emblem"
+              className="h-10 w-10 rounded-xl border object-cover shadow-lg"
+              style={{ borderColor: "var(--saas-accent)" }}
+            />
             <div>
               <span className="saas-heading block text-lg font-bold leading-tight">
                 VakilPulse Chamber OS
@@ -148,9 +151,20 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Hero Section with Architectural Law Chamber Backdrop */}
       <section className="relative overflow-hidden px-6 pb-20 pt-20 sm:pt-28">
-        <div className="mx-auto max-w-5xl text-center">
+        <div
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
+          style={{ backgroundImage: "url('/chamber-hero-bg.jpg')" }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(7,7,9,0.55) 0%, rgba(7,7,9,0.88) 72%, #070709 100%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-5xl text-center">
           <span
             className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold"
             style={{

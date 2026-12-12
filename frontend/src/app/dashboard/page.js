@@ -7,6 +7,8 @@ import StatutesTab from "../../components/chamber/StatutesTab";
 import CalculatorsTab from "../../components/chamber/CalculatorsTab";
 import BillingAndResearchTab from "../../components/chamber/BillingAndResearchTab";
 import CourtHubTab from "../../components/chamber/CourtHubTab";
+import ClientsAndTemplatesTab from "../../components/chamber/ClientsAndTemplatesTab";
+import ScannerConverterTab from "../../components/chamber/ScannerConverterTab";
 import {
   buildWhatsAppUrl,
   downloadAsWordDoc,
@@ -127,6 +129,7 @@ export default function AdvocateChamberDashboard() {
     client_name: "",
     client_phone: "",
     opposing_party: "",
+    judge_name: "",
     next_hearing_date: "",
     stage: CASE_STAGES[1],
     fee_agreed: "",
@@ -554,15 +557,12 @@ export default function AdvocateChamberDashboard() {
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-base font-black text-slate-950 shadow-lg"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
-              }}
-            >
-              ⚖
-            </div>
+            <img
+              src="/vakilpulse-logo.jpg"
+              alt="VakilPulse Chamber OS"
+              className="h-10 w-10 rounded-xl border object-cover shadow-lg"
+              style={{ borderColor: "var(--saas-accent)" }}
+            />
             <div>
               <span className="saas-heading block text-lg font-bold tracking-tight">
                 VakilPulse Chamber OS
@@ -748,8 +748,10 @@ export default function AdvocateChamberDashboard() {
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-6 py-3">
           {[
             { id: "cases", label: `📅 Court Diary & Roznama (${cases.length})` },
+            { id: "clients_templates", label: "👥 Clients & Auto-Fill Forms" },
+            { id: "scanner", label: "📷 Scanner & Converter" },
             { id: "court_hub", label: "🏛️ Live Court Hub & Rules" },
-            { id: "drafter", label: "📝 Drafter & Court Forms (.DOC)" },
+            { id: "drafter", label: "📝 AI Drafter & Court Forms (.DOC)" },
             { id: "analyzer", label: "📄 PDF / FIR / Notice Analyzer" },
             { id: "statutes", label: "⚖️ Old ↔ New Laws (45+)" },
             { id: "calculators", label: "🧮 Limitation & Court Fees" },
@@ -855,17 +857,26 @@ export default function AdvocateChamberDashboard() {
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowAddCase((v) => !v)}
-                className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-950"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
-                }}
-              >
-                {showAddCase ? "Close Form" : "+ Add New Case / Matter"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="rounded-xl px-3.5 py-2.5 text-xs font-semibold"
+                  style={{
+                    backgroundColor: "var(--saas-surface)",
+                    border: "1px solid var(--saas-border)",
+                  }}
+                >
+                  🖨 Print Cause List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddCase((v) => !v)}
+                  className="chamber-gold-btn rounded-xl px-4 py-2.5 text-xs font-bold"
+                >
+                  {showAddCase ? "Close Form" : "+ Add New Case / Matter"}
+                </button>
+              </div>
             </div>
 
             {showAddCase && (
@@ -1003,6 +1014,18 @@ export default function AdvocateChamberDashboard() {
                   }}
                 />
                 <input
+                  placeholder="Hon'ble Judge / Coram Name"
+                  value={caseForm.judge_name}
+                  onChange={(e) =>
+                    setCaseForm({ ...caseForm, judge_name: e.target.value })
+                  }
+                  className="rounded-xl px-3.5 py-2.5 text-xs"
+                  style={{
+                    backgroundColor: "var(--saas-surface-alt)",
+                    border: "1px solid var(--saas-border)",
+                  }}
+                />
+                <input
                   type="number"
                   min={0}
                   placeholder="Fee Agreed (₹)"
@@ -1113,6 +1136,7 @@ export default function AdvocateChamberDashboard() {
                           <h3 className="mt-2 text-base font-bold">{c.case_title}</h3>
                           <p className="text-xs" style={{ color: "var(--saas-muted)" }}>
                             {c.court_name}
+                            {c.judge_name ? ` · Hon'ble ${c.judge_name}` : ""}
                           </p>
                         </div>
                         <button
@@ -1232,12 +1256,34 @@ export default function AdvocateChamberDashboard() {
                             border: "1px solid var(--saas-border)",
                           }}
                         >
-                          <p
-                            className="text-xs font-bold uppercase"
-                            style={{ color: "var(--saas-accent)" }}
-                          >
-                            Roznama &amp; Courtroom Order History
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p
+                              className="text-xs font-bold uppercase"
+                              style={{ color: "var(--saas-accent)" }}
+                            >
+                              Roznama &amp; Courtroom Order History
+                            </p>
+                            {rozEntries.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const txt =
+                                    `ROZNAMA / ORDER HISTORY\nCase: ${c.case_title} (${c.case_number})\nCourt: ${c.court_name}\n\n` +
+                                    rozEntries
+                                      .map(
+                                        (r) =>
+                                          `Date: ${r.hearing_date} | Bench: ${r.coram_bench || "Court"}\nProceedings: ${r.proceedings}\nNext Date: ${r.next_date || "—"}\n`
+                                      )
+                                      .join("\n");
+                                  downloadAsWordDoc(`Roznama_${c.case_number}`, "Roznama", txt);
+                                }}
+                                className="rounded px-2.5 py-1 text-[10px] font-bold text-slate-950"
+                                style={{ backgroundColor: "var(--saas-accent)" }}
+                              >
+                                Download Roznama .DOC
+                              </button>
+                            )}
+                          </div>
                           <form
                             onSubmit={(e) => handleAddRoznama(e, c.id)}
                             className="grid gap-2 sm:grid-cols-2"
@@ -1351,6 +1397,23 @@ export default function AdvocateChamberDashboard() {
               </div>
             )}
           </div>
+        )}
+
+        {/* ================= TAB: CLIENTS & AUTO-FILL FORMS ================= */}
+        {activeTab === "clients_templates" && (
+          <ClientsAndTemplatesTab
+            apiUrl={API_URL}
+            token={token}
+            cases={cases}
+            jurisdiction={activeJurisdiction}
+            selectedCourt={selectedCourt}
+            advocateName={user?.full_name}
+          />
+        )}
+
+        {/* ================= TAB: MOBILE CAMERA SCANNER & CONVERTER ================= */}
+        {activeTab === "scanner" && (
+          <ScannerConverterTab apiUrl={API_URL} token={token} />
         )}
 
         {/* ================= TAB 2: LIVE COURT HUB & RULES ================= */}

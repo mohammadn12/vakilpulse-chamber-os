@@ -56,13 +56,27 @@ function AuthForm() {
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center px-6 py-12"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-12"
       style={{ backgroundColor: "var(--saas-bg)", color: "var(--saas-text)" }}
     >
-      <Link href="/" className="mb-8 flex items-center gap-3">
-        <span className="chamber-gold-btn inline-flex h-11 w-11 items-center justify-center rounded-xl text-lg font-black">
-          ⚖
-        </span>
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-25"
+        style={{ backgroundImage: "url('/chamber-hero-bg.jpg')" }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at center, rgba(7,7,9,0.65) 0%, rgba(7,7,9,0.96) 80%)",
+        }}
+      />
+      <Link href="/" className="relative mb-8 flex items-center gap-3">
+        <img
+          src="/vakilpulse-logo.jpg"
+          alt="VakilPulse Emblem"
+          className="h-12 w-12 rounded-xl border object-cover shadow-lg"
+          style={{ borderColor: "var(--saas-accent)" }}
+        />
         <div>
           <span className="saas-heading block text-xl font-bold">
             VakilPulse Chamber OS
@@ -73,7 +87,7 @@ function AuthForm() {
         </div>
       </Link>
 
-      <div className="chamber-card w-full max-w-md rounded-2xl p-8">
+      <div className="chamber-card relative w-full max-w-md rounded-2xl p-8">
         <div
           className="mb-6 flex rounded-xl p-1"
           style={{
