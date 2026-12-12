@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --saas-bg: #0A0A0A;
+  --saas-surface: #1F1F1F;
+  --saas-surface-alt: #2A2A2A;
+  --saas-text: #EDEDED;
+  --saas-muted: #777777;
+  --saas-accent: #D4AF37;
+  --saas-accent-2: #FFB300;
+  --saas-border: #444444;
+  --saas-heading-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--saas-bg);
+  color: var(--saas-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.saas-heading {
+  font-family: var(--saas-heading-font);
+}

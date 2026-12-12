@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+passlib
+pyjwt
+httpx
+python-dotenv
+pypdf
+python-multipart
+psycopg2-binary

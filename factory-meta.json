@@ -1,0 +1,34 @@
+{
+  "project_name": "vakil-copilot-india",
+  "display_name": "VakilPulse",
+  "saas_idea": "All-in-one Indian Legal AI Chamber Assistant for Civil, Criminal (BNS/BNSS/IPC/CrPC), Family, Corporate, RERA, Cheque Bounce (NI Act 138), and Bombay High Court Writ drafting, legal notice generation, case law strategy, cross-examination prep, and court matter tracking",
+  "target_audience": "Indian advocates, litigation lawyers, and law chambers across Mumbai and India",
+  "generation_mode": "groq",
+  "llm_model": "openai/gpt-oss-120b",
+  "design_system": {
+    "mode": "dark",
+    "layout_style": "terminal-grid",
+    "signature_vibe": "noir jurisprudence",
+    "accent": "#D4AF37"
+  },
+  "signature_capability": "Dynamic Precedent Mapping",
+  "workspace_entity": "Legal Dossiers",
+  "ai_system_prompt": "You are an elite Indian legal AI assistant, fluent in B.N.S., B.N.S.S., IPC, CrPC, NI Act, RERA, and Bombay High Court procedural rules. Provide precise, citation\u2011rich drafts, suggest jurisprudential arguments, and respect regional courtroom etiquette. Prioritize statutory accuracy, recent Supreme Court interpretations, and client confidentiality.",
+  "created_at": "2026-12-12T20:27:51.917932+00:00",
+  "path": "C:\\Users\\Lenovo\\Desktop\\Agent Manager  Chat\\project-3-saas-factory\\generated-apps\\vakil-copilot-india",
+  "last_verification": {
+    "project_name": "vakil-copilot-india",
+    "status": "passed",
+    "checks_passed": [
+      "All required backend and frontend files exist.",
+      "Backend main.py has valid Python syntax.",
+      "Frontend package.json is valid and includes Next.js.",
+      "Frontend landing page contains customized Hero, Features, and Pricing sections.",
+      "Generated FastAPI backend booted cleanly.",
+      "Playwright verified /health returns HTTP 200 and status=ok.",
+      "Playwright verified /docs UI renders (VakilPulse API - Swagger UI)."
+    ],
+    "errors": [],
+    "verified_at": "2026-12-12T20:28:36.141064+00:00"
+  }
+}
