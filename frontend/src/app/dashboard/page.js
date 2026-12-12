@@ -97,6 +97,8 @@ export default function AdvocateChamberDashboard() {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState("");
   const [activeTab, setActiveTab] = useState("cases");
+  const [istClock, setIstClock] = useState("");
+  const [engineHealth, setEngineHealth] = useState(null);
 
   // All-India Dynamic Jurisdiction State
   const [jurisdictions, setJurisdictions] = useState([]);
@@ -177,6 +179,44 @@ export default function AdvocateChamberDashboard() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [analyzerLoading, setAnalyzerLoading] = useState(false);
   const [analyzerError, setAnalyzerError] = useState("");
+
+  // Live Real-Time IST Chamber Clock + Live Backend Health Pulse
+  useEffect(() => {
+    function updateClock() {
+      try {
+        const now = new Date();
+        const formatted = now.toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        });
+        setIstClock(`${formatted} IST`);
+      } catch {
+        setIstClock(new Date().toLocaleTimeString());
+      }
+    }
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+
+    function checkHealth() {
+      fetch(`${API_URL}/health`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => setEngineHealth(d ? { online: true, provider: d.ai_provider } : { online: false }))
+        .catch(() => setEngineHealth({ online: false }));
+    }
+    checkHealth();
+    const hTimer = setInterval(checkHealth, 30000);
+
+    return () => {
+      clearInterval(timer);
+      clearInterval(hTimer);
+    };
+  }, []);
 
   // Load All-India Jurisdictions once
   useEffect(() => {
@@ -536,7 +576,37 @@ export default function AdvocateChamberDashboard() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {istClock && (
+              <span
+                className="hidden rounded-lg px-3 py-1.5 font-mono text-[11px] lg:inline-block"
+                style={{
+                  backgroundColor: "var(--saas-surface-alt)",
+                  border: "1px solid var(--saas-border)",
+                  color: "var(--saas-muted)",
+                }}
+              >
+                {istClock}
+              </span>
+            )}
+            {engineHealth && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  engineHealth.online
+                    ? "bg-emerald-500/15 text-emerald-300"
+                    : "bg-rose-500/15 text-rose-300"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    engineHealth.online ? "bg-emerald-400" : "bg-rose-400"
+                  }`}
+                />
+                {engineHealth.online
+                  ? `Live · ${engineHealth.provider || "API"}`
+                  : "Engine Offline"}
+              </span>
+            )}
             {user && (
               <div className="hidden text-right sm:block">
                 <p className="text-xs font-bold">{user.full_name || user.email}</p>

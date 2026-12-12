@@ -2,106 +2,91 @@ import Link from "next/link";
 import NicheShowcase from "../components/NicheShowcase";
 import PricingSection from "../components/PricingSection";
 
-const BRAND_NAME = "VakilPulse";
-const BRAND_INITIALS = "VA";
-const BADGE_TEXT = "AI Chamber";
-const HERO_HEADLINE = "Instant";
-const HERO_HIGHLIGHT = "Legal Drafts";
-const HERO_SUBHEADLINE = "Generate court\u2011ready writs, notices and strategy briefs in seconds, powered by India\u2011specific statutes and case law.";
-const SIGNATURE_CAPABILITY = "Dynamic Precedent Mapping";
-const DESIGN_VIBE = "noir jurisprudence";
-const LAYOUT_STYLE = "terminal-grid";
+const REAL_PLATFORM_FACTS = [
+  { label: "Indian Jurisdictions Covered", value: "25 High Courts + SC" },
+  { label: "Verified Old ↔ New Law Mappings", value: "45+ Bare-Act Sections" },
+  { label: "Indian Drafting Languages", value: "8 Languages" },
+];
 
-const HERO_STATS = [
+const CAPABILITIES = [
   {
-    "label": "Drafts per minute",
-    "value": "27"
+    title: "Court Diary, Roznama & Fee Tracker",
+    description:
+      "Track CNR/case numbers, next hearing dates with Today's Cause List alerts, chronological Roznama order logs, ₹ fees (Agreed/Received/Due), and 1-click WhatsApp client updates.",
   },
   {
-    "label": "Case win uplift",
-    "value": "+23%"
+    title: "All-India Jurisdiction Command Strip",
+    description:
+      "Select any Indian State & High Court (or Supreme Court) to instantly adapt pleading headings, Bar Council prefixes, State Court Fee Acts, and 1-click Live Cause List & Display Board links.",
   },
   {
-    "label": "Hours saved weekly",
-    "value": "12h"
-  }
+    title: "8-Language Legal Drafter & Instant Court Forms",
+    description:
+      "Draft court-ready petitions, bail applications, NI Act 138 notices, writs, Vakalatnamas, Affidavits, and BSA Sec 63 certificates in English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, or Bengali — exportable to MS Word (.doc).",
+  },
+  {
+    title: "Real PDF / FIR / Legal Notice Analyzer",
+    description:
+      "Upload actual text-based .PDF or .TXT legal documents to extract statutory findings, procedural loopholes, case strength assessment, and ready-to-edit reply drafts.",
+  },
+  {
+    title: "Verified IPC ↔ BNS · CrPC ↔ BNSS · IEA ↔ BSA",
+    description:
+      "Zero-hallucination deterministic Bare-Act reference table with bailability, punishment, triable court, and courtroom practice notes across India's 2023 criminal law transition.",
+  },
+  {
+    title: "Limitation Act & State Court Fee Calculators",
+    description:
+      "Exact statutory last filing dates for NI Act 138 (30+15+30), Appeals, Arbitration Sec 34 (120-day hard stop), Civil Suits, and State Court Fee estimates with direct e-Challan links.",
+  },
 ];
-const FEATURES = [
-  {
-    "title": "AI Writ Generator",
-    "description": "Auto\u2011compose Bombay High Court writs, RERA notices, and IPC petitions with jurisdiction\u2011aware clauses."
-  },
-  {
-    "title": "Statute Cross\u2011Reference Engine",
-    "description": "Instantly surface relevant sections of BNS, BNSS, CrPC, and NI Act with contextual annotations."
-  },
-  {
-    "title": "Court Calendar Sync",
-    "description": "Bidirectional sync with Mumbai courts\u2019 e\u2011filing calendars, reminders, and filing deadlines."
-  },
-  {
-    "title": "Cross\u2011Examination Coach",
-    "description": "Generate probing questions and objection suggestions tailored to opposing counsel\u2019s prior filings."
-  },
-  {
-    "title": "Litigation Cost Optimizer",
-    "description": "Predict fees, court costs, and settlement ranges using historic Indian case data."
-  },
-  {
-    "title": "Multi\u2011Jurisdiction Tracker",
-    "description": "Track parallel proceedings across state, central, and tribunal courts in a single pane."
-  }
-];
+
 const PRICING_TIERS = [
   {
-    "name": "Free",
-    "price": "$0",
-    "period": "month",
-    "description": "Starter kit for solo advocates",
-    "features": [
-      "5 drafts/mo",
-      "Basic case lookup",
-      "Email support",
-      "Community forum"
+    name: "Solo Advocate",
+    price: "$0",
+    period: "forever",
+    description: "Complete open-source Chamber OS for independent Indian advocates.",
+    features: [
+      "Court Diary, Roznama & WhatsApp Client Updates",
+      "All 25 High Courts + Supreme Court Directory",
+      "45+ Verified BNS/BNSS/BSA Reference & Calculators",
+      "8-Language AI Drafter (.DOC) & Real PDF Analyzer",
     ],
-    "cta": "Start Free",
-    "highlighted": false
+    cta: "Open Free Chamber",
+    highlighted: false,
   },
   {
-    "name": "Pro",
-    "price": "$29",
-    "period": "month",
-    "description": "Full\u2011fledged chamber suite",
-    "features": [
-      "Unlimited drafts",
-      "Advanced precedent map",
-      "Calendar sync",
-      "Priority chat"
+    name: "Chamber Pro",
+    price: "$19",
+    period: "month",
+    description: "For busy litigation chambers needing hosted cloud persistence & priority AI.",
+    features: [
+      "Everything in Solo Advocate",
+      "Dedicated cloud PostgreSQL case backup",
+      "Priority high-speed AI drafting & PDF audits",
+      "Custom chamber letterhead & fee receipts",
     ],
-    "cta": "Go Pro",
-    "highlighted": true
+    cta: "Upgrade to Chamber Pro",
+    highlighted: true,
   },
   {
-    "name": "Scale",
-    "price": "$99",
-    "period": "month",
-    "description": "Enterprise for large law firms",
-    "features": [
-      "Team admin panel",
-      "Custom integrations",
-      "Dedicated account manager",
-      "SLAs & audit logs"
+    name: "Law Firm",
+    price: "$49",
+    period: "month",
+    description: "For multi-advocate chambers handling parallel High Court & tribunal matters.",
+    features: [
+      "Everything in Chamber Pro",
+      "Multi-advocate chamber access",
+      "Custom court rule templates & workflows",
+      "Priority onboarding & technical support",
     ],
-    "cta": "Upgrade to Scale",
-    "highlighted": false
-  }
+    cta: "Upgrade to Law Firm",
+    highlighted: false,
+  },
 ];
 
 export default function LandingPage() {
-  const isSplit = LAYOUT_STYLE === "split-hero";
-  const isBento = LAYOUT_STYLE === "bento";
-  const isEditorial = LAYOUT_STYLE === "editorial";
-
   return (
     <div
       className="min-h-screen"
@@ -109,203 +94,140 @@ export default function LandingPage() {
     >
       {/* Navigation */}
       <header
-        className="sticky top-0 z-20 backdrop-blur"
+        className="sticky top-0 z-20 backdrop-blur-md"
         style={{
-          backgroundColor: "color-mix(in srgb, var(--saas-bg) 88%, transparent)",
+          backgroundColor: "rgba(7, 7, 9, 0.85)",
           borderBottom: "1px solid var(--saas-border)",
         }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-            <span
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-xs font-black text-white shadow"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
-              }}
-            >
-              {BRAND_INITIALS}
+          <Link href="/" className="flex items-center gap-3">
+            <span className="chamber-gold-btn inline-flex h-9 w-9 items-center justify-center rounded-xl text-base font-black">
+              ⚖
             </span>
-            <span className="saas-heading">{BRAND_NAME}</span>
+            <div>
+              <span className="saas-heading block text-lg font-bold leading-tight">
+                VakilPulse Chamber OS
+              </span>
+              <span className="block text-[10px]" style={{ color: "var(--saas-muted)" }}>
+                All-India Digital Law Chamber
+              </span>
+            </div>
           </Link>
 
           <nav
-            className="hidden items-center gap-8 text-sm font-medium md:flex"
+            className="hidden items-center gap-8 text-xs font-semibold uppercase tracking-wider md:flex"
             style={{ color: "var(--saas-muted)" }}
           >
-            <a href="#features" className="transition hover:opacity-80">
-              Capabilities
+            <a href="#capabilities" className="transition hover:text-white">
+              Chamber Modules
             </a>
-            <a href="#pricing" className="transition hover:opacity-80">
-              Pricing
+            <a href="#pricing" className="transition hover:text-white">
+              Plans
             </a>
-            <Link href="/dashboard" className="transition hover:opacity-80">
-              Workspace
+            <Link href="/dashboard" className="transition hover:text-white">
+              Open Chamber OS
             </Link>
           </nav>
 
           <div className="flex items-center gap-3">
             <Link
               href="/login"
-              className="rounded-lg px-4 py-2 text-sm font-medium transition hover:opacity-80"
+              className="rounded-lg px-4 py-2 text-xs font-semibold transition hover:opacity-80"
               style={{ color: "var(--saas-muted)" }}
             >
               Sign In
             </Link>
             <Link
               href="/login?mode=signup"
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
-              style={{ backgroundColor: "var(--saas-accent)" }}
+              className="chamber-gold-btn rounded-xl px-4 py-2 text-xs font-bold"
             >
-              Get Started
+              Open Chamber
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Adaptive Hero Architecture */}
-      <section className="relative overflow-hidden px-6 pb-20 pt-16 sm:pt-24">
-        <div
-          className={`mx-auto max-w-6xl ${
-            isSplit ? "grid items-center gap-12 lg:grid-cols-12" : "max-w-4xl text-center"
-          }`}
-        >
-          <div className={isSplit ? "lg:col-span-7 text-left" : ""}>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden px-6 pb-20 pt-20 sm:pt-28">
+        <div className="mx-auto max-w-5xl text-center">
+          <span
+            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold"
+            style={{
+              backgroundColor: "var(--saas-surface)",
+              border: "1px solid var(--saas-border)",
+              color: "var(--saas-accent)",
+            }}
+          >
+            ⚖ Built for Practising Indian Advocates · Civil · Criminal · Family · Corporate · High Courts
+          </span>
+
+          <h1 className="saas-heading mt-7 text-4xl font-bold tracking-tight sm:text-6xl">
+            The Digital Chamber Operating System for{" "}
             <span
-              className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold"
+              className="bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
+              }}
+            >
+              Indian Advocates
+            </span>
+          </h1>
+
+          <p
+            className="mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg"
+            style={{ color: "var(--saas-muted)" }}
+          >
+            Manage daily court diaries, Roznama logs, verified BNS/BNSS/BSA conversions,
+            8-language MS Word pleading drafts, real PDF legal audits, and statutory
+            deadlines across all 25 Indian High Courts and the Supreme Court of India.
+          </p>
+
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <Link
+              href="/login?mode=signup"
+              className="chamber-gold-btn w-full rounded-xl px-8 py-3.5 text-sm font-bold sm:w-auto"
+            >
+              Start Your Free Chamber
+            </Link>
+            <Link
+              href="/dashboard"
+              className="w-full rounded-xl px-8 py-3.5 text-sm font-semibold transition hover:opacity-85 sm:w-auto"
               style={{
                 backgroundColor: "var(--saas-surface)",
                 border: "1px solid var(--saas-border)",
-                color: "var(--saas-accent)",
               }}
             >
-              ● {BADGE_TEXT}
-            </span>
-
-            <h1 className="saas-heading mt-6 text-4xl font-extrabold tracking-tight sm:text-6xl">
-              {HERO_HEADLINE}{" "}
-              <span
-                className="bg-clip-text text-transparent"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
-                }}
-              >
-                {HERO_HIGHLIGHT}
-              </span>
-            </h1>
-
-            <p
-              className={`mt-6 text-lg leading-relaxed ${
-                isSplit ? "max-w-xl" : "mx-auto max-w-2xl"
-              }`}
-              style={{ color: "var(--saas-muted)" }}
-            >
-              {HERO_SUBHEADLINE}
-            </p>
-
-            <div
-              className={`mt-9 flex flex-col gap-3 sm:flex-row ${
-                isSplit ? "items-start" : "items-center justify-center"
-              }`}
-            >
-              <Link
-                href="/login?mode=signup"
-                className="w-full rounded-xl px-7 py-3.5 text-center text-sm font-bold text-white shadow-lg transition hover:opacity-90 sm:w-auto"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
-                }}
-              >
-                Start Free Workspace
-              </Link>
-              <Link
-                href="/dashboard"
-                className="w-full rounded-xl px-7 py-3.5 text-center text-sm font-semibold transition hover:opacity-80 sm:w-auto"
-                style={{
-                  backgroundColor: "var(--saas-surface)",
-                  border: "1px solid var(--saas-border)",
-                }}
-              >
-                Open AI Analyzer
-              </Link>
-            </div>
+              Enter Chamber Dashboard
+            </Link>
           </div>
 
-          {/* Split-Hero Live Capability Card OR Horizontal Stats Bar */}
-          {isSplit ? (
-            <div
-              className="rounded-3xl p-7 shadow-2xl lg:col-span-5"
-              style={{
-                backgroundColor: "var(--saas-surface)",
-                border: "1px solid var(--saas-border)",
-              }}
-            >
-              <p
-                className="text-xs font-bold uppercase tracking-wider"
-                style={{ color: "var(--saas-accent)" }}
-              >
-                Signature Capability · {DESIGN_VIBE}
-              </p>
-              <h2 className="saas-heading mt-2 text-xl font-bold">
-                {SIGNATURE_CAPABILITY}
-              </h2>
-              <div className="mt-6 grid gap-3">
-                {HERO_STATS.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3.5"
-                    style={{
-                      backgroundColor: "var(--saas-surface-alt)",
-                      border: "1px solid var(--saas-border)",
-                    }}
-                  >
-                    <span className="text-xs font-medium" style={{ color: "var(--saas-muted)" }}>
-                      {stat.label}
-                    </span>
-                    <span
-                      className="text-lg font-extrabold"
-                      style={{ color: "var(--saas-accent)" }}
-                    >
-                      {stat.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
-              {HERO_STATS.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl p-5"
-                  style={{
-                    backgroundColor: "var(--saas-surface)",
-                    border: "1px solid var(--saas-border)",
-                  }}
+          {/* 100% Real, Verifiable Platform Facts */}
+          <div className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
+            {REAL_PLATFORM_FACTS.map((item) => (
+              <div key={item.label} className="chamber-card rounded-2xl p-5">
+                <p
+                  className="saas-heading text-xl font-bold"
+                  style={{ color: "var(--saas-accent)" }}
                 >
-                  <p
-                    className="text-2xl font-extrabold"
-                    style={{ color: "var(--saas-accent)" }}
-                  >
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 text-xs" style={{ color: "var(--saas-muted)" }}>
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+                  {item.value}
+                </p>
+                <p className="mt-1 text-xs" style={{ color: "var(--saas-muted)" }}>
+                  {item.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Interactive Simulator + Workflow Component */}
+      {/* Live Verified Bare-Act Interactive Preview */}
       <NicheShowcase />
 
-      {/* Adaptive Capabilities Section */}
+      {/* Real Capabilities Grid */}
       <section
-        id="features"
+        id="capabilities"
         className="px-6 py-24"
         style={{ borderTop: "1px solid var(--saas-border)" }}
       >
@@ -315,87 +237,53 @@ export default function LandingPage() {
               className="text-xs font-bold uppercase tracking-wider"
               style={{ color: "var(--saas-accent)" }}
             >
-              {SIGNATURE_CAPABILITY}
+              7 Integrated Chamber Modules
             </span>
-            <h2 className="saas-heading mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-              Engineered Specifically for {BRAND_NAME}
+            <h2 className="saas-heading mt-2 text-3xl font-bold sm:text-4xl">
+              Built Around Real Indian Courtroom Workflows
             </h2>
           </div>
 
-          {isEditorial ? (
-            <div className="mt-14 divide-y" style={{ borderColor: "var(--saas-border)" }}>
-              {FEATURES.map((feature, idx) => (
-                <div
-                  key={feature.title}
-                  className="grid gap-4 py-7 md:grid-cols-12 md:items-center"
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {CAPABILITIES.map((cap, idx) => (
+              <div key={cap.title} className="chamber-card rounded-2xl p-6">
+                <span
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg font-mono text-xs font-black text-slate-950"
+                  style={{ backgroundColor: "var(--saas-accent)" }}
                 >
-                  <span
-                    className="font-mono text-sm font-bold md:col-span-1"
-                    style={{ color: "var(--saas-accent)" }}
-                  >
-                    0{idx + 1}
-                  </span>
-                  <h3 className="saas-heading text-xl font-bold md:col-span-4">
-                    {feature.title}
-                  </h3>
-                  <p
-                    className="text-sm leading-relaxed md:col-span-7"
-                    style={{ color: "var(--saas-muted)" }}
-                  >
-                    {feature.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feature, idx) => (
-                <div
-                  key={feature.title}
-                  className={`rounded-2xl p-6 transition ${
-                    isBento && (idx === 0 || idx === 3) ? "lg:col-span-2" : ""
-                  }`}
-                  style={{
-                    backgroundColor: "var(--saas-surface)",
-                    border: "1px solid var(--saas-border)",
-                  }}
+                  0{idx + 1}
+                </span>
+                <h3 className="saas-heading mt-4 text-lg font-bold">{cap.title}</h3>
+                <p
+                  className="mt-2 text-xs leading-relaxed"
+                  style={{ color: "var(--saas-muted)" }}
                 >
-                  <div
-                    className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white"
-                    style={{ backgroundColor: "var(--saas-accent)" }}
-                  >
-                    0{idx + 1}
-                  </div>
-                  <h3 className="saas-heading text-lg font-bold">{feature.title}</h3>
-                  <p
-                    className="mt-2 text-sm leading-relaxed"
-                    style={{ color: "var(--saas-muted)" }}
-                  >
-                    {feature.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+                  {cap.description}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Pricing Section with Global Card Checkout Modal */}
+      {/* Pricing Section */}
       <PricingSection
         tiers={PRICING_TIERS}
-        brandName={BRAND_NAME}
-        subtitle={`Start free with ${BRAND_NAME} and upgrade anytime with global card billing.`}
+        brandName="VakilPulse Chamber OS"
+        subtitle="Free for solo Indian advocates — upgrade only when your chamber needs dedicated cloud scaling."
       />
 
       {/* Footer */}
       <footer
-        className="px-6 py-10 text-center text-sm"
+        className="px-6 py-10 text-center text-xs"
         style={{
           borderTop: "1px solid var(--saas-border)",
           color: "var(--saas-muted)",
         }}
       >
-        <p>{BRAND_NAME} · {DESIGN_VIBE} · Built with Autonomous SaaS Factory v2.0</p>
+        <p>
+          VakilPulse Chamber OS — Built for Indian Advocates. Always verify statutory text &amp; case citations against official law reports before filing.
+        </p>
       </footer>
     </div>
   );

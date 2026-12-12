@@ -3,15 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --saas-bg: #0A0A0A;
-  --saas-surface: #1F1F1F;
-  --saas-surface-alt: #2A2A2A;
-  --saas-text: #EDEDED;
-  --saas-muted: #777777;
-  --saas-accent: #D4AF37;
-  --saas-accent-2: #FFB300;
-  --saas-border: #444444;
-  --saas-heading-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --saas-bg: #070709;
+  --saas-surface: #111116;
+  --saas-surface-alt: #181820;
+  --saas-text: #f5f2eb;
+  --saas-muted: #a8a29e;
+  --saas-accent: #d4af37;
+  --saas-accent-2: #f3d273;
+  --saas-border: rgba(212, 175, 55, 0.22);
+  --saas-heading-font: Georgia, "Palatino Linotype", "Book Antiqua", serif;
 }
 
 html {
@@ -20,10 +20,54 @@ html {
 
 body {
   background-color: var(--saas-bg);
+  background-image: radial-gradient(
+      circle at 18% 0%,
+      rgba(212, 175, 55, 0.08),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(243, 210, 115, 0.05),
+      transparent 38%
+    );
   color: var(--saas-text);
   -webkit-font-smoothing: antialiased;
 }
 
 .saas-heading {
   font-family: var(--saas-heading-font);
+  letter-spacing: -0.015em;
+}
+
+.chamber-card {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 24, 32, 0.92),
+    rgba(15, 15, 20, 0.96)
+  );
+  border: 1px solid var(--saas-border);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.75);
+}
+
+.chamber-gold-btn {
+  background: linear-gradient(135deg, #d4af37 0%, #f3d273 100%);
+  color: #090806;
+  box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.45);
+}
+
+.chamber-gold-btn:hover {
+  filter: brightness(1.06);
+}
+
+@media print {
+  header,
+  button,
+  select,
+  input[type="file"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }

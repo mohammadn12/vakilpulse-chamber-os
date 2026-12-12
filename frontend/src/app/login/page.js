@@ -48,34 +48,52 @@ function AuthForm() {
       localStorage.setItem("saas_user", JSON.stringify(data.user));
       router.push("/dashboard");
     } catch (err) {
-      setError(err.message || "Unable to reach the backend server.");
+      setError(err.message || "Unable to reach the VakilPulse Chamber server.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-6 py-12">
-      <Link href="/" className="mb-8 flex items-center gap-2 text-xl font-bold text-white">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-sm font-black text-white">
-          OS
+    <div
+      className="flex min-h-screen flex-col items-center justify-center px-6 py-12"
+      style={{ backgroundColor: "var(--saas-bg)", color: "var(--saas-text)" }}
+    >
+      <Link href="/" className="mb-8 flex items-center gap-3">
+        <span className="chamber-gold-btn inline-flex h-11 w-11 items-center justify-center rounded-xl text-lg font-black">
+          ⚖
         </span>
-        <span>OpenSaaS</span>
+        <div>
+          <span className="saas-heading block text-xl font-bold">
+            VakilPulse Chamber OS
+          </span>
+          <span className="block text-[11px]" style={{ color: "var(--saas-muted)" }}>
+            All-India Digital Law Chamber
+          </span>
+        </div>
       </Link>
 
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/70 p-8 shadow-xl">
-        <div className="mb-6 flex rounded-xl bg-slate-950 p-1">
+      <div className="chamber-card w-full max-w-md rounded-2xl p-8">
+        <div
+          className="mb-6 flex rounded-xl p-1"
+          style={{
+            backgroundColor: "var(--saas-surface-alt)",
+            border: "1px solid var(--saas-border)",
+          }}
+        >
           <button
             type="button"
             onClick={() => {
               setIsSignup(false);
               setError("");
             }}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-              !isSignup ? "bg-indigo-500 text-white" : "text-slate-400 hover:text-white"
-            }`}
+            className="flex-1 rounded-lg py-2 text-xs font-bold transition"
+            style={{
+              backgroundColor: !isSignup ? "var(--saas-accent)" : "transparent",
+              color: !isSignup ? "#090806" : "var(--saas-muted)",
+            }}
           >
-            Sign In
+            Advocate Sign In
           </button>
           <button
             type="button"
@@ -83,25 +101,27 @@ function AuthForm() {
               setIsSignup(true);
               setError("");
             }}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-              isSignup ? "bg-indigo-500 text-white" : "text-slate-400 hover:text-white"
-            }`}
+            className="flex-1 rounded-lg py-2 text-xs font-bold transition"
+            style={{
+              backgroundColor: isSignup ? "var(--saas-accent)" : "transparent",
+              color: isSignup ? "#090806" : "var(--saas-muted)",
+            }}
           >
-            Create Account
+            Create Chamber Account
           </button>
         </div>
 
-        <h1 className="text-2xl font-bold text-white">
-          {isSignup ? "Create your free account" : "Welcome back"}
+        <h1 className="saas-heading text-2xl font-bold">
+          {isSignup ? "Open Your Digital Chamber" : "Welcome Back, Counsel"}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-xs" style={{ color: "var(--saas-muted)" }}>
           {isSignup
-            ? "Sign up to access your local AI SaaS dashboard."
-            : "Sign in to continue to your dashboard."}
+            ? "Access Court Diary, Roznama, 8-Language Drafting, Real PDF Analyzer & Verified BNS/IPC Reference."
+            : "Sign in to access your private cases, Roznama logs, and drafting desk."}
         </p>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+          <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
             {error}
           </div>
         )}
@@ -109,64 +129,88 @@ function AuthForm() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {isSignup && (
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">
-                Full Name
+              <label
+                htmlFor="adv-name"
+                className="mb-1.5 block text-xs font-semibold"
+                style={{ color: "var(--saas-muted)" }}
+              >
+                Advocate Full Name
               </label>
               <input
+                id="adv-name"
                 type="text"
+                required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Ada Lovelace"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                placeholder="Adv. Priya Deshmukh"
+                className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none"
+                style={{
+                  backgroundColor: "var(--saas-surface-alt)",
+                  border: "1px solid var(--saas-border)",
+                }}
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-300">
-              Email Address
+            <label
+              htmlFor="adv-email"
+              className="mb-1.5 block text-xs font-semibold"
+              style={{ color: "var(--saas-muted)" }}
+            >
+              Chamber Email Address
             </label>
             <input
+              id="adv-email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              placeholder="counsel@chamber.in"
+              className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none"
+              style={{
+                backgroundColor: "var(--saas-surface-alt)",
+                border: "1px solid var(--saas-border)",
+              }}
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-slate-300">
+            <label
+              htmlFor="adv-password"
+              className="mb-1.5 block text-xs font-semibold"
+              style={{ color: "var(--saas-muted)" }}
+            >
               Password
             </label>
             <input
+              id="adv-password"
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              placeholder="Minimum 6 characters"
+              className="w-full rounded-xl px-4 py-2.5 text-sm focus:outline-none"
+              style={{
+                backgroundColor: "var(--saas-surface-alt)",
+                border: "1px solid var(--saas-border)",
+              }}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="chamber-gold-btn w-full rounded-xl px-4 py-3 text-sm font-bold transition disabled:opacity-60"
           >
             {loading
-              ? "Please wait..."
+              ? "Opening Chamber..."
               : isSignup
-              ? "Create Free Account"
-              : "Sign In"}
+              ? "Create Free Chamber Account"
+              : "Enter Chamber OS"}
           </button>
         </form>
-
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Backend API: <span className="font-mono text-slate-400">{API_URL}</span>
-        </p>
       </div>
     </div>
   );
@@ -174,7 +218,7 @@ function AuthForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: "var(--saas-bg)" }} />}>
       <AuthForm />
     </Suspense>
   );
