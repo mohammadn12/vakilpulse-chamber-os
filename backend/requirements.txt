@@ -7,4 +7,5 @@ httpx
 python-dotenv
 pypdf
 python-multipart
+psycopg[binary]
 psycopg2-binary
