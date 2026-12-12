@@ -556,20 +556,20 @@ export default function AdvocateChamberDashboard() {
           borderBottom: "1px solid var(--saas-border)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-3 sm:px-6 sm:py-4">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <img
               src="/vakilpulse-logo.jpg"
               alt="VakilPulse Chamber OS"
-              className="h-10 w-10 rounded-xl border object-cover shadow-lg"
+              className="h-9 w-9 shrink-0 rounded-xl border object-cover shadow-lg sm:h-10 sm:w-10"
               style={{ borderColor: "var(--saas-accent)" }}
             />
-            <div>
-              <span className="saas-heading block text-lg font-bold tracking-tight">
+            <div className="min-w-0">
+              <span className="saas-heading block truncate text-base font-bold tracking-tight sm:text-lg">
                 VakilPulse Chamber OS
               </span>
               <span
-                className="block text-[11px]"
+                className="hidden text-[11px] sm:block"
                 style={{ color: "var(--saas-muted)" }}
               >
                 All-India Digital Law Chamber · Supreme Court · High Courts · District Courts · Tribunals
@@ -632,17 +632,17 @@ export default function AdvocateChamberDashboard() {
 
         {/* All-India Jurisdiction & Live Court Command Strip */}
         <div
-          className="px-6 py-3"
+          className="px-3 py-2.5 sm:px-6 sm:py-3"
           style={{
             backgroundColor: "var(--saas-surface-alt)",
             borderTop: "1px solid var(--saas-border)",
             borderBottom: "1px solid var(--saas-border)",
           }}
         >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <span
-                className="text-[11px] font-bold uppercase tracking-wider"
+                className="hidden text-[11px] font-bold uppercase tracking-wider sm:inline"
                 style={{ color: "var(--saas-accent)" }}
               >
                 Jurisdiction:
@@ -656,7 +656,7 @@ export default function AdvocateChamberDashboard() {
                   const found = jurisdictions.find((j) => j.id === nextId);
                   if (found?.courts?.[0]) setSelectedCourt(found.courts[0]);
                 }}
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+                className="w-full rounded-lg px-3 py-1.5 text-xs font-semibold sm:w-auto"
                 style={{
                   backgroundColor: "var(--saas-surface)",
                   border: "1px solid var(--saas-accent)",
@@ -673,7 +673,7 @@ export default function AdvocateChamberDashboard() {
                 aria-label="Select Court"
                 value={selectedCourt}
                 onChange={(e) => setSelectedCourt(e.target.value)}
-                className="max-w-xs truncate rounded-lg px-3 py-1.5 text-xs"
+                className="w-full truncate rounded-lg px-3 py-1.5 text-xs sm:max-w-xs"
                 style={{
                   backgroundColor: "var(--saas-surface)",
                   border: "1px solid var(--saas-border)",
@@ -688,25 +688,25 @@ export default function AdvocateChamberDashboard() {
             </div>
 
             {activeJurisdiction && (
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto text-[11px] font-semibold">
                 <a
                   href={activeJurisdiction.portals.cause_list}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-2.5 py-1 transition hover:opacity-80"
+                  className="shrink-0 rounded-lg px-2.5 py-1 transition hover:opacity-80"
                   style={{
                     backgroundColor: "var(--saas-surface)",
                     border: "1px solid var(--saas-border)",
                     color: "var(--saas-accent)",
                   }}
                 >
-                  Live Cause List ↗
+                  Cause List ↗
                 </a>
                 <a
                   href={activeJurisdiction.portals.display_board}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-2.5 py-1 transition hover:opacity-80"
+                  className="shrink-0 rounded-lg px-2.5 py-1 transition hover:opacity-80"
                   style={{
                     backgroundColor: "var(--saas-surface)",
                     border: "1px solid var(--saas-border)",
@@ -719,20 +719,20 @@ export default function AdvocateChamberDashboard() {
                   href={activeJurisdiction.portals.case_status}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-2.5 py-1 transition hover:opacity-80"
+                  className="shrink-0 rounded-lg px-2.5 py-1 transition hover:opacity-80"
                   style={{
                     backgroundColor: "var(--saas-surface)",
                     border: "1px solid var(--saas-border)",
                     color: "var(--saas-accent)",
                   }}
                 >
-                  eCourts CNR ↗
+                  eCourts ↗
                 </a>
                 <a
                   href={activeJurisdiction.portals.court_fee}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg px-2.5 py-1 transition hover:opacity-80"
+                  className="shrink-0 rounded-lg px-2.5 py-1 transition hover:opacity-80"
                   style={{
                     backgroundColor: "var(--saas-surface)",
                     border: "1px solid var(--saas-border)",
@@ -746,8 +746,8 @@ export default function AdvocateChamberDashboard() {
           </div>
         </div>
 
-        {/* 7-Module Chamber Navigation Ribbon */}
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-6 py-3">
+        {/* 9-Module Chamber Navigation Ribbon (Smooth Touch Scroll on Mobile) */}
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-3 py-2.5 sm:gap-2 sm:px-6 sm:py-3">
           {[
             { id: "cases", label: `📅 Court Diary & Roznama (${cases.length})` },
             { id: "clients_templates", label: "👥 Clients & Auto-Fill Forms" },
@@ -777,11 +777,11 @@ export default function AdvocateChamberDashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto max-w-7xl overflow-x-hidden px-3 py-5 sm:px-6 sm:py-8">
         {/* ================= TAB 1: COURT DIARY, ROZNAMA & CASES ================= */}
         {activeTab === "cases" && (
           <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
               {[
                 { label: "Active Chamber Matters", value: cases.length },
                 { label: "Today / Upcoming Hearings", value: `${todaysCount} / ${upcomingCount}` },

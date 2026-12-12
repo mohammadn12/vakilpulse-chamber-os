@@ -597,7 +597,7 @@ export default function ClientsAndTemplatesTab({
             </div>
 
             <pre
-              className="flex-1 overflow-auto whitespace-pre-wrap rounded-xl p-5 font-serif text-sm leading-relaxed"
+              className="max-w-full flex-1 overflow-auto whitespace-pre-wrap break-words rounded-xl p-3.5 font-serif text-xs leading-relaxed sm:p-5 sm:text-sm"
               style={{
                 backgroundColor: "var(--saas-surface-alt)",
                 border: "1px solid var(--saas-border)",

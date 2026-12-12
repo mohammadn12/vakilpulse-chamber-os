@@ -39,6 +39,7 @@ html[data-theme="light"] {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -55,7 +56,24 @@ body {
     );
   color: var(--saas-text);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100vw;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+select,
+input,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .saas-heading {

@@ -108,7 +108,7 @@ export default function StatutesTab({ apiUrl, token }) {
             }}
           />
 
-          <form onSubmit={handleLookup} className="flex gap-2">
+          <form onSubmit={handleLookup} className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               value={aiQuery}

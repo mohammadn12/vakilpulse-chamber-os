@@ -27,14 +27,14 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       title="Switch between Ivory Courtroom (Light) and Midnight Chamber (Dark)"
-      className="rounded-lg px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+      className="whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition hover:opacity-85 sm:px-3 sm:text-xs"
       style={{
         backgroundColor: "var(--saas-surface-alt)",
         border: "1px solid var(--saas-border)",
         color: "var(--saas-text)",
       }}
     >
-      {theme === "dark" ? "☀️ Ivory Light" : "🌙 Midnight Dark"}
+      {theme === "dark" ? "☀️ Ivory" : "🌙 Dark"}
     </button>
   );
 }

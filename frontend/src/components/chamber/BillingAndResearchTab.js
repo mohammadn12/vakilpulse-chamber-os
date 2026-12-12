@@ -201,7 +201,7 @@ ${inv.chamber_name} (${inv.enrollment_no})
         </div>
 
         <pre
-          className="overflow-x-auto whitespace-pre-wrap rounded-xl p-4 font-mono text-xs leading-relaxed"
+          className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl p-3 font-mono text-[11px] leading-relaxed sm:p-4 sm:text-xs"
           style={{
             backgroundColor: "var(--saas-surface-alt)",
             border: "1px solid var(--saas-border)",

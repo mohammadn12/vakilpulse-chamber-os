@@ -171,7 +171,7 @@ export default function CourtHubTab({ apiUrl, token, jurisdiction, selectedCourt
             e.preventDefault();
             askCourtIntel(question);
           }}
-          className="flex gap-2"
+          className="flex flex-col gap-2 sm:flex-row"
         >
           <input
             required

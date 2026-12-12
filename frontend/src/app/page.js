@@ -101,20 +101,20 @@ export default function LandingPage() {
           borderBottom: "1px solid var(--saas-border)",
         }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <img
               src="/vakilpulse-logo.jpg"
               alt="VakilPulse Chamber OS Emblem"
-              className="h-10 w-10 rounded-xl border object-cover shadow-lg"
+              className="h-9 w-9 shrink-0 rounded-xl border object-cover shadow-lg sm:h-10 sm:w-10"
               style={{ borderColor: "var(--saas-accent)" }}
             />
-            <div>
-              <span className="saas-heading block text-lg font-bold leading-tight">
-                VakilPulse Chamber OS
+            <div className="min-w-0">
+              <span className="saas-heading block truncate text-base font-bold leading-tight sm:text-lg">
+                VakilPulse
               </span>
-              <span className="block text-[10px]" style={{ color: "var(--saas-muted)" }}>
-                All-India Digital Law Chamber
+              <span className="hidden text-[10px] sm:block" style={{ color: "var(--saas-muted)" }}>
+                Chamber OS · All-India Digital Law Chamber
               </span>
             </div>
           </Link>
@@ -134,18 +134,18 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <ThemeToggle />
             <Link
               href="/login"
-              className="rounded-lg px-3 py-2 text-xs font-semibold transition hover:opacity-80"
+              className="hidden rounded-lg px-3 py-2 text-xs font-semibold transition hover:opacity-80 sm:inline-block"
               style={{ color: "var(--saas-muted)" }}
             >
               Sign In
             </Link>
             <Link
               href="/login?mode=signup"
-              className="chamber-gold-btn rounded-xl px-4 py-2 text-xs font-bold"
+              className="chamber-gold-btn whitespace-nowrap rounded-xl px-3 py-2 text-[11px] font-bold sm:px-4 sm:text-xs"
             >
               Open Chamber
             </Link>
@@ -154,7 +154,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section with Architectural Law Chamber Backdrop */}
-      <section className="relative overflow-hidden px-6 pb-20 pt-20 sm:pt-28">
+      <section className="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-28">
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
           style={{ backgroundImage: "url('/chamber-hero-bg.jpg')" }}
