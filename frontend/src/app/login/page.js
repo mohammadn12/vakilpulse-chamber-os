@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import ThemeToggle from "../../components/ThemeToggle";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -65,11 +66,11 @@ function AuthForm() {
       />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at center, rgba(7,7,9,0.65) 0%, rgba(7,7,9,0.96) 80%)",
-        }}
+        style={{ background: "var(--saas-hero-overlay)" }}
       />
+      <div className="absolute right-6 top-6 z-10">
+        <ThemeToggle />
+      </div>
       <Link href="/" className="relative mb-8 flex items-center gap-3">
         <img
           src="/vakilpulse-logo.jpg"

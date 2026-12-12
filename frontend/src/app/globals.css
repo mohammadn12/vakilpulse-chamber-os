@@ -3,15 +3,38 @@
 @tailwind utilities;
 
 :root {
-  --saas-bg: #070709;
-  --saas-surface: #111116;
-  --saas-surface-alt: #181820;
+  --saas-bg: #0e1117;
+  --saas-surface: #151a23;
+  --saas-surface-alt: #1d2432;
   --saas-text: #f5f2eb;
-  --saas-muted: #a8a29e;
+  --saas-muted: #a6b0c3;
   --saas-accent: #d4af37;
   --saas-accent-2: #f3d273;
-  --saas-border: rgba(212, 175, 55, 0.22);
+  --saas-border: rgba(212, 175, 55, 0.24);
   --saas-heading-font: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --saas-hero-overlay: linear-gradient(
+    180deg,
+    rgba(14, 17, 23, 0.62) 0%,
+    rgba(14, 17, 23, 0.9) 74%,
+    #0e1117 100%
+  );
+}
+
+html[data-theme="light"] {
+  --saas-bg: #faf7f2;
+  --saas-surface: #ffffff;
+  --saas-surface-alt: #f2ece1;
+  --saas-text: #141824;
+  --saas-muted: #4b5563;
+  --saas-accent: #a67c1e;
+  --saas-accent-2: #c99728;
+  --saas-border: rgba(166, 124, 30, 0.28);
+  --saas-hero-overlay: linear-gradient(
+    180deg,
+    rgba(250, 247, 242, 0.82) 0%,
+    rgba(250, 247, 242, 0.94) 74%,
+    #faf7f2 100%
+  );
 }
 
 html {
@@ -32,6 +55,7 @@ body {
     );
   color: var(--saas-text);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .saas-heading {
@@ -40,19 +64,23 @@ body {
 }
 
 .chamber-card {
-  background: linear-gradient(
-    180deg,
-    rgba(24, 24, 32, 0.92),
-    rgba(15, 15, 20, 0.96)
-  );
+  background-color: var(--saas-surface);
   border: 1px solid var(--saas-border);
-  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="light"] .chamber-card {
+  box-shadow: 0 10px 26px -16px rgba(20, 24, 36, 0.14);
 }
 
 .chamber-gold-btn {
-  background: linear-gradient(135deg, #d4af37 0%, #f3d273 100%);
+  background: linear-gradient(135deg, var(--saas-accent) 0%, var(--saas-accent-2) 100%);
   color: #090806;
-  box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 8px 22px -8px rgba(212, 175, 55, 0.45);
+}
+
+html[data-theme="light"] .chamber-gold-btn {
+  color: #ffffff;
 }
 
 .chamber-gold-btn:hover {

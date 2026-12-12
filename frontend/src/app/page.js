@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NicheShowcase from "../components/NicheShowcase";
 import PricingSection from "../components/PricingSection";
+import ThemeToggle from "../components/ThemeToggle";
 
 const REAL_PLATFORM_FACTS = [
   { label: "Indian Jurisdictions Covered", value: "25 High Courts + SC" },
@@ -96,7 +97,7 @@ export default function LandingPage() {
       <header
         className="sticky top-0 z-20 backdrop-blur-md"
         style={{
-          backgroundColor: "rgba(7, 7, 9, 0.85)",
+          backgroundColor: "color-mix(in srgb, var(--saas-bg) 88%, transparent)",
           borderBottom: "1px solid var(--saas-border)",
         }}
       >
@@ -133,10 +134,11 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Link
               href="/login"
-              className="rounded-lg px-4 py-2 text-xs font-semibold transition hover:opacity-80"
+              className="rounded-lg px-3 py-2 text-xs font-semibold transition hover:opacity-80"
               style={{ color: "var(--saas-muted)" }}
             >
               Sign In
@@ -159,10 +161,7 @@ export default function LandingPage() {
         />
         <div
           className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(7,7,9,0.55) 0%, rgba(7,7,9,0.88) 72%, #070709 100%)",
-          }}
+          style={{ background: "var(--saas-hero-overlay)" }}
         />
         <div className="relative mx-auto max-w-5xl text-center">
           <span

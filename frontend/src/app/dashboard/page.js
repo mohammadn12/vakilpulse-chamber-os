@@ -9,6 +9,7 @@ import BillingAndResearchTab from "../../components/chamber/BillingAndResearchTa
 import CourtHubTab from "../../components/chamber/CourtHubTab";
 import ClientsAndTemplatesTab from "../../components/chamber/ClientsAndTemplatesTab";
 import ScannerConverterTab from "../../components/chamber/ScannerConverterTab";
+import ThemeToggle from "../../components/ThemeToggle";
 import {
   buildWhatsAppUrl,
   downloadAsWordDoc,
@@ -615,6 +616,7 @@ export default function AdvocateChamberDashboard() {
                 </p>
               </div>
             )}
+            <ThemeToggle />
             <button
               onClick={handleLogout}
               className="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-80"
