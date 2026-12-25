@@ -16,11 +16,35 @@ function AuthForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  async function handleGuestDemo() {
+    setError("");
+    setDemoLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/guest-demo`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Unable to launch Guest Chamber Demo.");
+      }
+      localStorage.setItem("saas_token", data.access_token);
+      localStorage.setItem("saas_user", JSON.stringify(data.user));
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err.message || "Unable to reach the VakilPulse Chamber server.");
+    } finally {
+      setDemoLoading(false);
+    }
+  }
 
   useEffect(() => {
-    if (searchParams.get("mode") === "signup") {
+    const mode = searchParams.get("mode");
+    if (mode === "signup") {
       setIsSignup(true);
+    } else if (mode === "demo") {
+      handleGuestDemo();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   async function handleSubmit(e) {
@@ -177,7 +201,9 @@ function AuthForm() {
             </label>
             <input
               id="adv-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -200,7 +226,9 @@ function AuthForm() {
             </label>
             <input
               id="adv-password"
+              name="password"
               type="password"
+              autoComplete={isSignup ? "new-password" : "current-password"}
               required
               minLength={6}
               value={password}
@@ -216,7 +244,7 @@ function AuthForm() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || demoLoading}
             className="chamber-gold-btn w-full rounded-xl px-4 py-3 text-sm font-bold transition disabled:opacity-60"
           >
             {loading
@@ -226,6 +254,24 @@ function AuthForm() {
               : "Enter Chamber OS"}
           </button>
         </form>
+
+        <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--saas-border)" }}>
+          <button
+            type="button"
+            disabled={loading || demoLoading}
+            onClick={handleGuestDemo}
+            className="w-full rounded-xl px-4 py-2.5 text-xs font-bold transition hover:opacity-85 disabled:opacity-60"
+            style={{
+              backgroundColor: "var(--saas-surface-alt)",
+              border: "1px solid var(--saas-border)",
+              color: "var(--saas-accent)",
+            }}
+          >
+            {demoLoading
+              ? "Loading Demo Chamber..."
+              : "⚡ Try Live Guest Chamber Demo (No Signup Needed)"}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -45,7 +45,7 @@ const CAPABILITIES = [
 const PRICING_TIERS = [
   {
     name: "Solo Advocate",
-    price: "$0",
+    price: "₹0",
     period: "forever",
     description: "Complete open-source Chamber OS for independent Indian advocates.",
     features: [
@@ -59,7 +59,7 @@ const PRICING_TIERS = [
   },
   {
     name: "Chamber Pro",
-    price: "$19",
+    price: "₹999",
     period: "month",
     description: "For busy litigation chambers needing hosted cloud persistence & priority AI.",
     features: [
@@ -73,7 +73,7 @@ const PRICING_TIERS = [
   },
   {
     name: "Law Firm",
-    price: "$49",
+    price: "₹2,499",
     period: "month",
     description: "For multi-advocate chambers handling parallel High Court & tribunal matters.",
     features: [
@@ -184,7 +184,7 @@ export default function LandingPage() {
                   "linear-gradient(135deg, var(--saas-accent), var(--saas-accent-2))",
               }}
             >
-              Indian Advocates
+              {" "}Indian Advocates
             </span>
           </h1>
 
@@ -205,14 +205,14 @@ export default function LandingPage() {
               Start Your Free Chamber
             </Link>
             <Link
-              href="/dashboard"
+              href="/login?mode=demo"
               className="w-full rounded-xl px-8 py-3.5 text-sm font-semibold transition hover:opacity-85 sm:w-auto"
               style={{
                 backgroundColor: "var(--saas-surface)",
                 border: "1px solid var(--saas-border)",
               }}
             >
-              Enter Chamber Dashboard
+              ⚡ Try Live Guest Chamber Demo
             </Link>
           </div>
 
@@ -250,7 +250,7 @@ export default function LandingPage() {
               className="text-xs font-bold uppercase tracking-wider"
               style={{ color: "var(--saas-accent)" }}
             >
-              7 Integrated Chamber Modules
+              6 Core Suites · 12 Live Chamber &amp; Bench Modules
             </span>
             <h2 className="saas-heading mt-2 text-3xl font-bold sm:text-4xl">
               Built Around Real Indian Courtroom Workflows

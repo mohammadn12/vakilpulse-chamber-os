@@ -1,5 +1,7 @@
 import io
 import os
+import time
+from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -9,6 +11,7 @@ import jwt
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field
@@ -35,6 +38,15 @@ from india_courts_db import (
     INDIA_JURISDICTIONS,
     estimate_state_court_fee,
     get_jurisdiction,
+)
+from chamber_v4 import (
+    ALL_INDIA_TRIBUNALS,
+    analyze_efiling_pdf,
+    build_bench_assist_messages,
+    build_contradiction_messages,
+    calculate_sec12_exclusion,
+    match_cause_list_pdf,
+    merge_efiling_pdfs,
 )
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -160,6 +172,34 @@ class ChamberTemplate(Base):
     title = Column(String(200), nullable=False)
     category = Column(String(80), default="Legal Notice", nullable=False)
     body = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class CaveatRecord(Base):
+    __tablename__ = "caveat_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    record_type = Column(String(40), default="Caveat (Sec 148A CPC)", nullable=False)
+    party_name = Column(String(200), nullable=False)
+    opponent_name = Column(String(200), default="", nullable=False)
+    court_name = Column(String(200), default="High Court", nullable=False)
+    filed_date = Column(String(20), nullable=False)
+    expiry_date = Column(String(20), default="", nullable=False)
+    notes = Column(Text, default="", nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class CaseExpense(Base):
+    __tablename__ = "case_expenses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    case_title = Column(String(220), nullable=False)
+    category = Column(String(80), default="Court Fee / Stamp", nullable=False)
+    amount = Column(Integer, default=0, nullable=False)
+    expense_date = Column(String(20), default="", nullable=False)
+    notes = Column(Text, default="", nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
@@ -397,8 +437,8 @@ class CourtIntelRequest(BaseModel):
 # FastAPI Application
 # ---------------------------------------------------------------------------
 app = FastAPI(
-    title="VakilPulse Chamber OS API",
-    version="3.1.0",
+    title="VakilPulse Chamber & Bench OS API",
+    version="5.0.0",
 )
 
 app.add_middleware(
@@ -411,12 +451,30 @@ app.add_middleware(
 )
 
 
+# In-memory sliding-window AI rate limiter (protects Groq quota from abuse)
+AI_RATE_LIMIT_PER_MIN = int(os.getenv("AI_RATE_LIMIT_PER_MIN", "20"))
+_ai_request_log: Dict[str, List[float]] = defaultdict(list)
+
+
+def _enforce_ai_rate_limit(bucket: str = "global") -> None:
+    now = time.monotonic()
+    window = [ts for ts in _ai_request_log[bucket] if now - ts < 60.0]
+    if len(window) >= AI_RATE_LIMIT_PER_MIN:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"AI rate limit exceeded ({AI_RATE_LIMIT_PER_MIN} requests/min). Please wait a moment and try again.",
+        )
+    window.append(now)
+    _ai_request_log[bucket] = window
+
+
 async def _call_llm(
     messages: List[Dict[str, str]],
     target_model: str,
     temperature: float = 0.4,
     json_mode: bool = False,
 ) -> str:
+    _enforce_ai_rate_limit("ai-global")
     endpoint = f"{AI_BASE_URL}/chat/completions"
     headers = {"Content-Type": "application/json"}
     if AI_API_KEY:
@@ -558,6 +616,80 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
         )
+
+    token = create_access_token(user.id, user.email)
+    return AuthResponse(
+        access_token=token,
+        user=UserResponse(id=user.id, email=user.email, full_name=user.full_name),
+    )
+
+
+@app.post("/guest-demo", response_model=AuthResponse)
+def guest_demo_login(db: Session = Depends(get_db)):
+    """1-click Guest Chamber Demo with pre-loaded realistic Indian court matters."""
+    demo_email = "demo@vakilpulse.in"
+    user = db.query(User).filter(User.email == demo_email).first()
+    if not user:
+        user = User(
+            email=demo_email,
+            full_name="Adv. Vikram Deshmukh (Demo)",
+            hashed_password=hash_password("VakilPulseDemo#2026"),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+    # Seed realistic starter cases if demo chamber is empty
+    existing_cases = db.query(CaseMatter).filter(CaseMatter.user_id == user.id).count()
+    if existing_cases == 0:
+        today_str = date.today().isoformat()
+        next_week_str = (date.today() + timedelta(days=7)).isoformat()
+        c1 = CaseMatter(
+            user_id=user.id,
+            case_number="WP(L)/4821/2026",
+            case_title="Mehta Infra Developers vs. Municipal Corporation",
+            court_name="Bombay High Court",
+            practice_area="Writ / Constitutional",
+            client_name="Rajesh Mehta",
+            client_phone="9820011223",
+            opposing_party="Municipal Corporation of Greater Mumbai",
+            judge_name="Hon'ble Justice G.S. Kulkarni",
+            next_hearing_date=today_str,
+            stage="Arguments",
+            fee_agreed=75000,
+            fee_received=50000,
+            notes="Urgent interim stay against demolition notice u/s 351 MMC Act.",
+        )
+        c2 = CaseMatter(
+            user_id=user.id,
+            case_number="CC/1924/SS/2026",
+            case_title="Apex Precision Tools vs. Orion Logistics Pvt Ltd",
+            court_name="Metropolitan Magistrate Court, Ballard Pier",
+            practice_area="Cheque Bounce (NI Act 138)",
+            client_name="Suresh Kulkarni",
+            client_phone="9820044556",
+            opposing_party="Orion Logistics Pvt Ltd",
+            judge_name="Ld. MM 33rd Court",
+            next_hearing_date=next_week_str,
+            stage="Evidence / Cross-Exam",
+            fee_agreed=35000,
+            fee_received=35000,
+            notes="Dishonoured cheque of Rs. 4,50,000; statutory 15-day notice served.",
+        )
+        db.add_all([c1, c2])
+        db.commit()
+        db.refresh(c1)
+        db.add(
+            RoznamaEntry(
+                case_id=c1.id,
+                user_id=user.id,
+                hearing_date=today_str,
+                coram_bench="Hon'ble Justice G.S. Kulkarni & Bench",
+                proceedings="Ad-interim protection granted until next date; Respondent to file Reply Affidavit within 7 days.",
+                next_date=next_week_str,
+            )
+        )
+        db.commit()
 
     token = create_access_token(user.id, user.email)
     return AuthResponse(
@@ -1491,3 +1623,298 @@ def delete_record(
     db.delete(record)
     db.commit()
     return {"deleted": True, "id": record_id}
+
+
+# ---------------------------------------------------------------------------
+# VakilPulse v4.5 — e-Filing 3.0, Cause-List Matcher, Sec 12, Tribunals,
+# Caveat Tracker, Munshi Expense Ledger & Judicial Bench Mode
+# ---------------------------------------------------------------------------
+class Sec12LimitationRequest(BaseModel):
+    order_date: str
+    limitation_days: int = Field(default=30, ge=1, le=3650)
+    cc_applied_date: Optional[str] = None
+    cc_ready_date: Optional[str] = None
+
+
+class CaveatCreateRequest(BaseModel):
+    record_type: str = Field(default="Caveat (Sec 148A CPC)", max_length=60)
+    party_name: str = Field(..., min_length=2, max_length=200)
+    opponent_name: str = Field(default="", max_length=200)
+    court_name: str = Field(default="High Court", max_length=200)
+    filed_date: str
+    notes: str = Field(default="", max_length=500)
+
+
+class ExpenseCreateRequest(BaseModel):
+    case_title: str = Field(..., min_length=2, max_length=220)
+    category: str = Field(default="Court Fee / Stamp", max_length=80)
+    amount: int = Field(..., ge=1, le=50000000)
+    expense_date: str = Field(default="")
+    notes: str = Field(default="", max_length=500)
+
+
+class BenchAssistRequest(BaseModel):
+    task: str = Field(default="case_brief_summary")
+    court_name: str = Field(default="High Court")
+    facts: str = Field(..., min_length=10, max_length=15000)
+
+
+@app.post("/api/v4/efiling-check")
+async def api_v4_efiling_check(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    raw_bytes = await file.read()
+    return analyze_efiling_pdf(raw_bytes, filename=file.filename or "filing.pdf")
+
+
+@app.post("/api/v4/causelist-match")
+async def api_v4_causelist_match(
+    file: UploadFile = File(...),
+    advocate_name: str = Form(default=""),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    raw_bytes = await file.read()
+    rows = db.query(CaseMatter).filter(CaseMatter.user_id == current_user.id).all()
+    saved = [_serialize_case(r) for r in rows]
+    return match_cause_list_pdf(
+        raw_bytes,
+        saved_cases=saved,
+        advocate_name=advocate_name or current_user.full_name,
+        filename=file.filename or "causelist.pdf",
+    )
+
+
+@app.post("/api/v4/sec12-limitation")
+def api_v4_sec12_limitation(
+    payload: Sec12LimitationRequest,
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    try:
+        return calculate_sec12_exclusion(
+            order_date=payload.order_date,
+            limitation_days=payload.limitation_days,
+            cc_applied_date=payload.cc_applied_date or None,
+            cc_ready_date=payload.cc_ready_date or None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid date format (use YYYY-MM-DD): {exc}")
+
+
+@app.get("/api/v4/tribunals")
+def api_v4_tribunals() -> Dict[str, Any]:
+    return {"count": len(ALL_INDIA_TRIBUNALS), "tribunals": ALL_INDIA_TRIBUNALS}
+
+
+@app.get("/api/v4/caveats")
+def api_v4_list_caveats(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    rows = (
+        db.query(CaveatRecord)
+        .filter(CaveatRecord.user_id == current_user.id)
+        .order_by(CaveatRecord.id.desc())
+        .all()
+    )
+    today = date.today()
+    items = []
+    for r in rows:
+        days_left = None
+        status_lbl = "TRACKING"
+        if r.expiry_date:
+            try:
+                dl = (date.fromisoformat(r.expiry_date) - today).days
+                days_left = dl
+                status_lbl = "EXPIRED" if dl < 0 else ("EXPIRING_SOON" if dl <= 15 else "ACTIVE")
+            except ValueError:
+                pass
+        items.append({
+            "id": r.id,
+            "record_type": r.record_type,
+            "party_name": r.party_name,
+            "opponent_name": r.opponent_name,
+            "court_name": r.court_name,
+            "filed_date": r.filed_date,
+            "expiry_date": r.expiry_date,
+            "days_left": days_left,
+            "status": status_lbl,
+            "notes": r.notes,
+        })
+    return {"count": len(items), "caveats": items}
+
+
+@app.post("/api/v4/caveats", status_code=status.HTTP_201_CREATED)
+def api_v4_create_caveat(
+    payload: CaveatCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    expiry = ""
+    if "caveat" in payload.record_type.lower():
+        try:
+            expiry = (date.fromisoformat(payload.filed_date) + timedelta(days=90)).isoformat()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="filed_date must be YYYY-MM-DD.")
+    rec = CaveatRecord(
+        user_id=current_user.id,
+        record_type=payload.record_type.strip(),
+        party_name=payload.party_name.strip(),
+        opponent_name=payload.opponent_name.strip(),
+        court_name=payload.court_name.strip(),
+        filed_date=payload.filed_date.strip(),
+        expiry_date=expiry,
+        notes=payload.notes.strip(),
+    )
+    db.add(rec)
+    db.commit()
+    db.refresh(rec)
+    return {
+        "id": rec.id,
+        "record_type": rec.record_type,
+        "party_name": rec.party_name,
+        "expiry_date": rec.expiry_date,
+    }
+
+
+@app.delete("/api/v4/caveats/{caveat_id}")
+def api_v4_delete_caveat(
+    caveat_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    rec = db.query(CaveatRecord).filter(CaveatRecord.id == caveat_id, CaveatRecord.user_id == current_user.id).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Caveat / CC record not found.")
+    db.delete(rec)
+    db.commit()
+    return {"deleted": True, "id": caveat_id}
+
+
+@app.get("/api/v4/expenses")
+def api_v4_list_expenses(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    rows = (
+        db.query(CaseExpense)
+        .filter(CaseExpense.user_id == current_user.id)
+        .order_by(CaseExpense.id.desc())
+        .all()
+    )
+    items = [
+        {
+            "id": r.id,
+            "case_title": r.case_title,
+            "category": r.category,
+            "amount": r.amount,
+            "expense_date": r.expense_date,
+            "notes": r.notes,
+        }
+        for r in rows
+    ]
+    return {"count": len(items), "total_amount": sum(x["amount"] for x in items), "expenses": items}
+
+
+@app.post("/api/v4/expenses", status_code=status.HTTP_201_CREATED)
+def api_v4_create_expense(
+    payload: ExpenseCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    exp = CaseExpense(
+        user_id=current_user.id,
+        case_title=payload.case_title.strip(),
+        category=payload.category.strip(),
+        amount=payload.amount,
+        expense_date=payload.expense_date.strip() or date.today().isoformat(),
+        notes=payload.notes.strip(),
+    )
+    db.add(exp)
+    db.commit()
+    db.refresh(exp)
+    return {"id": exp.id, "case_title": exp.case_title, "amount": exp.amount}
+
+
+@app.delete("/api/v4/expenses/{expense_id}")
+def api_v4_delete_expense(
+    expense_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    exp = db.query(CaseExpense).filter(CaseExpense.id == expense_id, CaseExpense.user_id == current_user.id).first()
+    if not exp:
+        raise HTTPException(status_code=404, detail="Expense record not found.")
+    db.delete(exp)
+    db.commit()
+    return {"deleted": True, "id": expense_id}
+
+
+@app.post("/api/v4/bench-assist")
+async def api_v4_bench_assist(
+    payload: BenchAssistRequest,
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    messages = build_bench_assist_messages(
+        task=payload.task,
+        facts=payload.facts,
+        court_name=payload.court_name,
+    )
+    result = await _call_llm(messages=messages, target_model=AI_MODEL, temperature=0.25)
+    return {
+        "task": payload.task,
+        "court_name": payload.court_name,
+        "provider": AI_PROVIDER,
+        "model": AI_MODEL,
+        "result": result,
+    }
+
+
+class ContradictionRequest(BaseModel):
+    doc_a_label: str = Field(default="FIR / Plaint", max_length=120)
+    doc_a_text: str = Field(..., min_length=15, max_length=12000)
+    doc_b_label: str = Field(default="Witness Deposition / Reply", max_length=120)
+    doc_b_text: str = Field(..., min_length=15, max_length=12000)
+
+
+@app.post("/api/v4/efiling-merge")
+async def api_v4_efiling_merge(
+    files: List[UploadFile] = File(...),
+    current_user: User = Depends(get_current_user),
+):
+    if not files or len(files) < 2:
+        raise HTTPException(status_code=400, detail="Upload at least 2 PDF files to merge with bookmarks.")
+    loaded: List[tuple[str, bytes]] = []
+    for f in files[:15]:
+        data = await f.read()
+        if data:
+            loaded.append((f.filename or "document.pdf", data))
+    try:
+        merged = merge_efiling_pdfs(loaded)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"PDF merge failed: {exc}")
+    return Response(
+        content=merged,
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="VakilPulse-eFiling-Ready-Bundle.pdf"'},
+    )
+
+
+@app.post("/api/v4/contradiction-finder")
+async def api_v4_contradiction_finder(
+    payload: ContradictionRequest,
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    messages = build_contradiction_messages(
+        doc_a_label=payload.doc_a_label,
+        doc_a=payload.doc_a_text,
+        doc_b_label=payload.doc_b_label,
+        doc_b=payload.doc_b_text,
+    )
+    result = await _call_llm(messages=messages, target_model=AI_MODEL, temperature=0.25)
+    return {
+        "provider": AI_PROVIDER,
+        "model": AI_MODEL,
+        "result": result,
+    }

@@ -211,7 +211,7 @@ VERIFIED_STATUTES: List[Dict[str, Any]] = [
         "title": "Cruelty by husband or relatives of husband",
         "nature": "Cognizable · Non-Bailable · Non-Compoundable",
         "punishment": "Imprisonment up to 3 years and fine.",
-        "tip": "Invoke Arnesh Kumar & mandatory Sec 35(3) BNSS notice; challenge omnibus allegations against in-laws via Bombay HC quashing u/s 528 BNSS.",
+        "tip": "Invoke Arnesh Kumar & mandatory Sec 35(3) BNSS notice; challenge omnibus allegations against in-laws via High Court quashing u/s 528 BNSS.",
     },
     {
         "act": "IPC -> BNS",
@@ -338,7 +338,7 @@ VERIFIED_STATUTES: List[Dict[str, Any]] = [
         "title": "Compounding of offences",
         "nature": "Lawful compromise & acquittal",
         "punishment": "Results in acquittal of accused.",
-        "tip": "For non-compoundable offences with genuine settlement, approach Bombay High Court u/s 528 BNSS.",
+        "tip": "For non-compoundable offences with genuine settlement, approach the jurisdictional High Court u/s 528 BNSS.",
     },
     {
         "act": "CrPC -> BNSS",

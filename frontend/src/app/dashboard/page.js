@@ -9,6 +9,7 @@ import BillingAndResearchTab from "../../components/chamber/BillingAndResearchTa
 import CourtHubTab from "../../components/chamber/CourtHubTab";
 import ClientsAndTemplatesTab from "../../components/chamber/ClientsAndTemplatesTab";
 import ScannerConverterTab from "../../components/chamber/ScannerConverterTab";
+import ChamberV4Tools, { VoiceMicButton } from "../../components/ChamberV4Tools";
 import ThemeToggle from "../../components/ThemeToggle";
 import {
   buildWhatsAppUrl,
@@ -284,15 +285,31 @@ export default function AdvocateChamberDashboard() {
         }
         if (res.ok) {
           const data = await res.json();
-          setCases(data.cases || []);
-          setFeeStats({
+          const nextCases = data.cases || [];
+          const nextFees = {
             agreed: data.total_fee_agreed || 0,
             received: data.total_fee_received || 0,
             pending: data.total_fee_pending || 0,
-          });
+          };
+          setCases(nextCases);
+          setFeeStats(nextFees);
+          // Offline Courtroom Mode cache (zero-signal support)
+          try {
+            localStorage.setItem(
+              "vp_offline_cases",
+              JSON.stringify({ cases: nextCases, feeStats: nextFees })
+            );
+          } catch {}
         }
       } catch {
-        // Ignore offline hiccup
+        // Fallback to Offline Courtroom Cache when courtroom signal is dead
+        try {
+          const cached = JSON.parse(localStorage.getItem("vp_offline_cases") || "null");
+          if (cached?.cases) {
+            setCases(cached.cases);
+            if (cached.feeStats) setFeeStats(cached.feeStats);
+          }
+        } catch {}
       }
     },
     [router]
@@ -746,8 +763,8 @@ export default function AdvocateChamberDashboard() {
           </div>
         </div>
 
-        {/* 9-Module Chamber Navigation Ribbon (Smooth Touch Scroll on Mobile) */}
-        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-3 py-2.5 sm:gap-2 sm:px-6 sm:py-3">
+        {/* 9-Module Chamber Navigation Ribbon (Wraps cleanly on Desktop so zero tabs clip; Touch Scroll on Mobile) */}
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-3 py-2.5 sm:gap-2 sm:px-6 sm:py-3 md:flex-wrap md:overflow-visible">
           {[
             { id: "cases", label: `📅 Court Diary & Roznama (${cases.length})` },
             { id: "clients_templates", label: "👥 Clients & Auto-Fill Forms" },
@@ -758,6 +775,9 @@ export default function AdvocateChamberDashboard() {
             { id: "statutes", label: "⚖️ Old ↔ New Laws (45+)" },
             { id: "calculators", label: "🧮 Limitation & Court Fees" },
             { id: "billing", label: "🧾 Fee Memo & Receipt" },
+            { id: "efiling_v4", label: "🛡️ e-Filing 3.0 & Tribunals" },
+            { id: "caveats_munshi", label: "📜 Caveats, Sec-12 & Munshi" },
+            { id: "bench_mode", label: "⚖️ Bench / Judge Mode" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -818,11 +838,13 @@ export default function AdvocateChamberDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  id="case-search"
+                  name="case_search"
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search CNR / case no., client, court..."
-                  className="rounded-xl px-3.5 py-2 text-xs focus:outline-none"
+                  className="min-w-[240px] rounded-xl px-3.5 py-2 text-xs focus:outline-none sm:w-64"
                   style={{
                     backgroundColor: "var(--saas-surface)",
                     border: "1px solid var(--saas-border)",
@@ -1546,6 +1568,19 @@ export default function AdvocateChamberDashboard() {
                       }}
                     />
                   </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold" style={{ color: "var(--saas-muted)" }}>
+                      Facts &amp; Grounds (Type or Dictate in EN / हिन्दी / मराठी)
+                    </span>
+                    <VoiceMicButton
+                      onTranscript={(chunk) =>
+                        setDraftForm((p) => ({
+                          ...p,
+                          facts: p.facts ? `${p.facts} ${chunk}` : chunk,
+                        }))
+                      }
+                    />
+                  </div>
                   <textarea
                     rows={5}
                     required
@@ -1993,6 +2028,19 @@ export default function AdvocateChamberDashboard() {
           <BillingAndResearchTab
             advocateName={user?.full_name}
             jurisdiction={activeJurisdiction}
+          />
+        )}
+
+        {/* ================= TABS 10-12: VAKILPULSE v4.5 SUPERPOWERS ================= */}
+        {(activeTab === "efiling_v4" ||
+          activeTab === "caveats_munshi" ||
+          activeTab === "bench_mode") && (
+          <ChamberV4Tools
+            activeTab={activeTab}
+            token={token}
+            user={user}
+            selectedCourt={selectedCourt}
+            cases={cases}
           />
         )}
       </main>

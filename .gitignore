@@ -1,16 +1,23 @@
-# Secrets
+# Environment & Secrets
 .env
 .env.local
 .env.*.local
+backend/.env
+frontend/.env.local
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
 
 # Python
+__pycache__/
+*.py[cod]
 .venv/
 venv/
-__pycache__/
-*.pyc
-*.db
 
 # Node / Next.js
 node_modules/
 .next/
 out/
+.vercel/

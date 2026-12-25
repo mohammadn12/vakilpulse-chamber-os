@@ -1,0 +1,16 @@
+{
+  "name": "VakilPulse Chamber OS",
+  "short_name": "VakilPulse",
+  "description": "All-India Digital Law Chamber OS for Indian Advocates — Court Diary, Roznama, Verified BNS/BNSS/BSA Lookup, Limitation & Court Fee Calculators.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#090806",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/vakilpulse-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
