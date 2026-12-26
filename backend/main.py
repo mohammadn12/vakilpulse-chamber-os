@@ -653,7 +653,7 @@ def guest_demo_login(db: Session = Depends(get_db)):
             client_name="Rajesh Mehta",
             client_phone="9820011223",
             opposing_party="Municipal Corporation of Greater Mumbai",
-            judge_name="Hon'ble Justice G.S. Kulkarni",
+            judge_name="Justice G.S. Kulkarni",
             next_hearing_date=today_str,
             stage="Arguments",
             fee_agreed=75000,
@@ -1918,3 +1918,58 @@ async def api_v4_contradiction_finder(
         "model": AI_MODEL,
         "result": result,
     }
+
+
+# ---------------------------------------------------------------------------
+# DPDP Act 2023 Compliance — Data Portability (Export) & Right to Erasure
+# ---------------------------------------------------------------------------
+@app.get("/api/privacy/export-data")
+def api_privacy_export_data(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    cases = [_serialize_case(c) for c in db.query(CaseMatter).filter(CaseMatter.user_id == current_user.id).all()]
+    clients = [
+        {"id": cl.id, "full_name": cl.full_name, "phone": cl.phone, "email": cl.email, "address": cl.address}
+        for cl in db.query(ClientRecord).filter(ClientRecord.user_id == current_user.id).all()
+    ]
+    caveats = [
+        {"id": cv.id, "record_type": cv.record_type, "party_name": cv.party_name, "filed_date": cv.filed_date, "expiry_date": cv.expiry_date}
+        for cv in db.query(CaveatRecord).filter(CaveatRecord.user_id == current_user.id).all()
+    ]
+    expenses = [
+        {"id": ex.id, "case_title": ex.case_title, "category": ex.category, "amount": ex.amount, "expense_date": ex.expense_date}
+        for ex in db.query(CaseExpense).filter(CaseExpense.user_id == current_user.id).all()
+    ]
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "compliance_standard": "India DPDP Act 2023 — Data Principal Export",
+        "advocate": {"id": current_user.id, "email": current_user.email, "full_name": current_user.full_name},
+        "cases": cases,
+        "clients": clients,
+        "caveats": caveats,
+        "expenses": expenses,
+    }
+
+
+@app.delete("/api/privacy/erase-account")
+def api_privacy_erase_account(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    if current_user.email == "demo@vakilpulse.in":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The shared Guest Demo account cannot be erased. Create your own private chamber account to manage personal data.",
+        )
+    uid = current_user.id
+    db.query(RoznamaEntry).filter(RoznamaEntry.user_id == uid).delete()
+    db.query(CaseMatter).filter(CaseMatter.user_id == uid).delete()
+    db.query(ClientRecord).filter(ClientRecord.user_id == uid).delete()
+    db.query(ChamberTemplate).filter(ChamberTemplate.user_id == uid).delete()
+    db.query(CaveatRecord).filter(CaveatRecord.user_id == uid).delete()
+    db.query(CaseExpense).filter(CaseExpense.user_id == uid).delete()
+    db.query(WorkspaceRecord).filter(WorkspaceRecord.user_id == uid).delete()
+    db.query(User).filter(User.id == uid).delete()
+    db.commit()
+    return {"erased": True, "message": "All chamber records and account credentials permanently erased per DPDP Act 2023."}

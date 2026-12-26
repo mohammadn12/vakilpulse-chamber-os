@@ -60,13 +60,13 @@ const PRICING_TIERS = [
   {
     name: "Chamber Pro",
     price: "₹999",
-    period: "month",
+    period: "month · or ₹7,999/yr (Save 33%)",
     description: "For busy litigation chambers needing hosted cloud persistence & priority AI.",
     features: [
       "Everything in Solo Advocate",
-      "Dedicated cloud PostgreSQL case backup",
+      "Dedicated India-region PostgreSQL case backup",
       "Priority high-speed AI drafting & PDF audits",
-      "Custom chamber letterhead & fee receipts",
+      "e-Filing 3.0 PDF Auto-Builder & Live UPI QR Memos",
     ],
     cta: "Upgrade to Chamber Pro",
     highlighted: true,
@@ -74,13 +74,13 @@ const PRICING_TIERS = [
   {
     name: "Law Firm",
     price: "₹2,499",
-    period: "month",
+    period: "month · or ₹19,999/yr",
     description: "For multi-advocate chambers handling parallel High Court & tribunal matters.",
     features: [
       "Everything in Chamber Pro",
       "Multi-advocate chamber access",
       "Custom court rule templates & workflows",
-      "Priority onboarding & technical support",
+      "DPDP Act 2023 Compliance & Priority Support",
     ],
     cta: "Upgrade to Law Firm",
     highlighted: false,
@@ -295,7 +295,10 @@ export default function LandingPage() {
         }}
       >
         <p>
-          VakilPulse Chamber OS — Built for Indian Advocates. Always verify statutory text &amp; case citations against official law reports before filing.
+          VakilPulse Chamber OS — Built for Indian Advocates. Always verify statutory text &amp; case citations against official law reports before filing. ·{" "}
+          <Link href="/privacy" className="font-semibold underline" style={{ color: "var(--saas-accent)" }}>
+            DPDP Act 2023 Privacy &amp; Data Erasure Policy
+          </Link>
         </p>
       </footer>
     </div>
